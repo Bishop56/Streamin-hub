@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Streaming Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <meta name="theme-color" content="#121212">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    #linkForm {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+    input[type="text"], input[type="url"] {
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      width: 200px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      background-color: #1e88e5;
+      color: white;
+      cursor: pointer;
+    }
+    #linksContainer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+    }
+    .linkCard {
+      background: #1f1f1f;
+      padding: 15px;
+      border-radius: 8px;
+      width: 200px;
+      text-align: center;
+      position: relative;
+    }
+    .linkCard a {
+      color: #90caf9;
+      text-decoration: none;
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+    .deleteBtn {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+    .logo {
+      width: 64px;
+      height: 64px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📺 My Streaming Hub</h1>
+  <div id="linkForm">
+    <input type="text" id="nameInput" placeholder="Service Name" required>
+    <input type="url" id="urlInput" placeholder="https://example.com" required>
+    <button onclick="addLink()">Add</button>
+  </div>
+  <div id="linksContainer"></div>
+
+  <script>
+    const linksContainer = document.getElementById('linksContainer');
+
+    function getLogo(name) {
+      const key = name.toLowerCase();
+      if (key.includes('netflix')) return 'icons/netflix.png';
+      if (key.includes('bbc')) return 'icons/bbc.png';
+      if (key.includes('prime')) return 'icons/prime.png';
+      if (key.includes('youtube')) return 'icons/youtube.png';
+      return 'icons/default.png';
+    }
+
+    function loadLinks() {
+      const links = JSON.parse(localStorage.getItem('streamingLinks')) || [];
+      linksContainer.innerHTML = '';
+      links.forEach((link, index) => {
+        const card = document.createElement('div');
+        card.className = 'linkCard';
+        card.innerHTML = `
+          <button class="deleteBtn" onclick="deleteLink(${index})">×</button>
+          <img class="logo" src="\${getLogo(link.name)}" alt="logo">
+          <a href="\${link.url}" target="_blank">\${link.name}</a>
+        `;
+        linksContainer.appendChild(card);
+      });
+    }
+
+    function addLink() {
+      const name = document.getElementById('nameInput').value.trim();
+      const url = document.getElementById('urlInput').value.trim();
+      if (!name || !url) return alert('Please enter both name and URL.');
+
+      const links = JSON.parse(localStorage.getItem('streamingLinks')) || [];
+      links.push({ name, url });
+      localStorage.setItem('streamingLinks', JSON.stringify(links));
+      document.getElementById('nameInput').value = '';
+      document.getElementById('urlInput').value = '';
+      loadLinks();
+    }
+
+    function deleteLink(index) {
+      const links = JSON.parse(localStorage.getItem('streamingLinks')) || [];
+      links.splice(index, 1);
+      localStorage.setItem('streamingLinks', JSON.stringify(links));
+      loadLinks();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js');
+      });
+    }
+
+    window.onload = loadLinks;
+  </script>
+</body>
+</html>
